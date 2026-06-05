@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦞 小龙能干嘛 · Skill使用手册</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'PingFang SC', sans-serif; background: #f5f6fa; color: #222; }
+
+  .header {
+    background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
+    color: white; padding: 28px 32px 20px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 13px; opacity: 0.85; }
+  .header .stats { display: flex; gap: 20px; margin-top: 14px; }
+  .header .stat { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 8px 14px; font-size: 12px; }
+  .header .stat strong { font-size: 20px; display: block; }
+
+  .toolbar {
+    background: white; padding: 14px 32px; display: flex; gap: 10px; flex-wrap: wrap;
+    border-bottom: 1px solid #e8e8e8; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .search-box {
+    flex: 1; min-width: 200px; padding: 8px 14px; border: 1.5px solid #ddd;
+    border-radius: 8px; font-size: 14px; outline: none;
+  }
+  .search-box:focus { border-color: #c0392b; }
+  .filter-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1.5px solid #ddd;
+    background: white; cursor: pointer; font-size: 13px; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: #c0392b; color: #c0392b; }
+  .filter-btn.active { background: #c0392b; color: white; border-color: #c0392b; }
+
+  .main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  .section-title {
+    font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase;
+    letter-spacing: 0.5px; margin: 20px 0 12px; padding-bottom: 6px;
+    border-bottom: 2px solid #eee;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 8px; }
+
+  .card {
+    background: white; border-radius: 12px; padding: 16px 18px;
+    border: 1.5px solid #eee; transition: all 0.2s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .card:hover { border-color: #c0392b; box-shadow: 0 4px 16px rgba(192,57,43,0.1); transform: translateY(-1px); }
+  .card.hidden { display: none; }
+
+  .card-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 12px 0 0 12px; }
+  .cat-data .card-accent { background: #3498db; }
+  .cat-merchants .card-accent { background: #e67e22; }
+  .cat-content .card-accent { background: #9b59b6; }
+  .cat-docs .card-accent { background: #27ae60; }
+  .cat-live .card-accent { background: #e74c3c; }
+  .cat-tools .card-accent { background: #95a5a6; }
+  .cat-auto .card-accent { background: #f39c12; }
+
+  .card-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .card-icon { font-size: 22px; flex-shrink: 0; line-height: 1; }
+  .card-title-wrap { flex: 1; }
+  .card-name { font-size: 14px; font-weight: 700; color: #111; line-height: 1.3; }
+  .card-slug { font-size: 11px; color: #aaa; font-family: monospace; margin-top: 2px; }
+
+  .freq-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 600;
+    flex-shrink: 0; align-self: flex-start; margin-top: 2px;
+  }
+  .freq-high { background: #fdf0ee; color: #c0392b; }
+  .freq-mid { background: #fef9e7; color: #e67e22; }
+  .freq-low { background: #f5f5f5; color: #999; }
+
+  .ab-box { background: #f8f9fc; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .ab-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .ab-row:last-child { margin-bottom: 0; }
+  .ab-label {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .ab-a { background: #dbeafe; color: #1e40af; }
+  .ab-b { background: #dcfce7; color: #166534; }
+  .ab-text { font-size: 12px; color: #444; line-height: 1.5; }
+
+  .trigger { font-size: 11px; color: #666; margin-bottom: 8px; }
+  .trigger strong { color: #c0392b; }
+
+  .example {
+    font-size: 11px; background: #fffbf0; border: 1px solid #fde68a;
+    border-radius: 6px; padding: 6px 10px; color: #78350f; line-height: 1.5;
+  }
+  .example::before { content: '💬 举例：'; font-weight: 600; }
+
+  .no-results { text-align: center; padding: 60px 20px; color: #999; font-size: 15px; display: none; }
+
+  @media (max-width: 600px) {
+    .main { padding: 16px; }
+    .toolbar { padding: 10px 16px; }
+    .header { padding: 20px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🦞 小龙能干嘛 · Skill使用手册</h1>
+  <p>每个卡片告诉你：给我什么（A）→ 我能产出什么（B）</p>
+  <div class="stats">
+    <div class="stat"><strong id="total-count">—</strong>个Skill</div>
+    <div class="stat"><strong id="high-count">—</strong>个高频使用</div>
+    <div class="stat"><strong id="shown-count">—</strong>个当前显示</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <input class="search-box" type="text" placeholder="🔍 搜索技能名称、功能、场景..." id="searchInput" oninput="doFilter()">
+  <button class="filter-btn active" onclick="setFilter('all', this)">全部</button>
+  <button class="filter-btn" onclick="setFilter('high', this)">🔥 高频</button>
+  <button class="filter-btn" onclick="setFilter('cat-data', this)">📊 取数分析</button>
+  <button class="filter-btn" onclick="setFilter('cat-merchants', this)">🏪 商家运营</button>
+  <button class="filter-btn" onclick="setFilter('cat-live', this)">📺 直播</button>
+  <button class="filter-btn" onclick="setFilter('cat-content', this)">✍️ 内容</button>
+  <button class="filter-btn" onclick="setFilter('cat-docs', this)">📄 文档报告</button>
+  <button class="filter-btn" onclick="setFilter('cat-auto', this)">⚡ 自动化</button>
+  <button class="filter-btn" onclick="setFilter('cat-tools', this)">🔧 基础工具</button>
+</div>
+
+<div class="main">
+  <div id="no-results" class="no-results">没有找到匹配的技能 🤷</div>
+  <div id="cards-container"></div>
+</div>
+
+<script>
+const SKILLS = [
+  // ========== 📊 取数分析 ==========
+  {
+    name: "SQL取数", slug: "sql-development", cat: "cat-data", icon: "🗄️", freq: "high",
+    a: "一句话描述你想要的数据（商家、品类、时间范围等）",
+    b: "自动生成SQL、执行查询、返回结构化结果",
+    trigger: "「帮我查一下…的数据」「我要看XX商家的GMV」",
+    example: "「查一下津川珠宝5月的日均GMV」→ 自动写SQL并跑出数据"
+  },
+  {
+    name: "RedBI取数", slug: "bi-data-fetch", cat: "cat-data", icon: "📊", freq: "high",
+    a: "RedBI看板链接 或 数据集名称",
+    b: "提取看板里的表格数据，可用于分析或生成报告",
+    trigger: "「帮我从这个看板取数」「提取这个链接的数据」",
+    example: "粘贴K播看板链接 → 取出所有商家当月K播GMV数据"
+  },
+  {
+    name: "RedBI找数", slug: "bi-assets-discovery", cat: "cat-data", icon: "🔍", freq: "mid",
+    a: "不知道在哪个看板/数据集能找到某个指标",
+    b: "定位相关看板、解释指标口径和计算逻辑",
+    trigger: "「GMV怎么算的」「哪里能看退款率」「XX指标在哪个看板」",
+    example: "「店铺分在哪里查」→ 告诉你具体表名和字段"
+  },
+  {
+    name: "数据可视化", slug: "data-visualization", cat: "cat-data", icon: "📈", freq: "mid",
+    a: "一组数据（表格/CSV/查询结果）",
+    b: "自动生成图表（折线图/柱状图/饼图），嵌入Redoc或导出",
+    trigger: "「帮我把这些数据做成图表」",
+    example: "5月各品类GMV数据 → 生成品类对比柱状图"
+  },
+  {
+    name: "数据处理", slug: "data-process", cat: "cat-data", icon: "⚙️", freq: "mid",
+    a: "原始数据（CSV/表格/乱格式）",
+    b: "清洗、转换、合并、计算后的结构化数据",
+    trigger: "「帮我整理这份数据」「把这个Excel处理一下」",
+    example: "乱格式的商家报表 → 按GM段分层统计"
+  },
+  {
+    name: "SQL下钻图表", slug: "sql-drilldown-chart", cat: "cat-data", icon: "🔎", freq: "low",
+    a: "SQL查询 + 想看的图表类型",
+    b: "数据查询 + 自动生成可下钻的交互图表",
+    trigger: "「帮我做个可以点击下钻的图表」",
+    example: "商家GMV数据 → 可以按品类/月份下钻的交互图"
+  },
+  {
+    name: "表发现", slug: "table-discovery", cat: "cat-data", icon: "🗂️", freq: "low",
+    a: "想查某类数据的需求描述",
+    b: "推荐相关数仓表名和字段说明",
+    trigger: "「有没有存订单退款的表」「哪张表有商家粉丝数」",
+    example: "「想查商家每日GMV的表」→ 推荐iceberg_dm_seller_metrics_1d_di"
+  },
+
+  // ========== 🏪 商家运营 ==========
+  {
+    name: "商家360诊断", slug: "merchant-360-diagnosis", cat: "cat-merchants", icon: "🏥", freq: "high",
+    a: "商家ID 或 店铺名称",
+    b: "全维度诊断报告：GMV/商品/笔记/直播/违规/成长建议",
+    trigger: "「帮我诊断XX商家」「XX商家最近数据怎么样」",
+    example: "「诊断津川珠宝旗舰店」→ 输出完整运营健康度报告"
+  },
+  {
+    name: "商家运营诊断", slug: "merchant-diagnosis", cat: "cat-merchants", icon: "🔬", freq: "high",
+    a: "商家基本信息",
+    b: "运营问题诊断 + 具体改进建议",
+    trigger: "「XX商家哪里有问题」「为什么XX商家GMV下滑」",
+    example: "「银饰商家GMV连续3个月下滑」→ 找出根因并给出行动建议"
+  },
+  {
+    name: "商家行动建议", slug: "merchant-action-advisor", cat: "cat-merchants", icon: "💡", freq: "high",
+    a: "商家当前状态/问题描述",
+    b: "具体可执行的运营行动清单（本周/本月该做什么）",
+    trigger: "「XX商家接下来应该做什么」「给我个行动方案」",
+    example: "「新入驻珠宝商家，粉丝500，0GMV」→ 输出第一个月行动计划"
+  },
+  {
+    name: "买手AM撮合", slug: "buyer-am-matcher", cat: "cat-merchants", icon: "🤝", freq: "high",
+    a: "商家品类/调性/客单价范围",
+    b: "匹配适合的买手列表 + 买手风格说明",
+    trigger: "「帮我找适合XX商家的买手」",
+    example: "「珍珠项链，客单500-2000」→ 推荐匹配的K播买手名单"
+  },
+  {
+    name: "CRM电商数据", slug: "crm-ecommerce-performance", cat: "cat-merchants", icon: "📋", freq: "mid",
+    a: "商家ID 或 AM姓名",
+    b: "从CRM拉取商家电商运营数据（GMV/订单/层级等）",
+    trigger: "「从CRM查一下XX商家的数据」",
+    example: "「查我名下所有珠宝商家的本月GMV」→ 从CRM批量提取"
+  },
+  {
+    name: "商家CRM列表", slug: "crm-merchant-list", cat: "cat-merchants", icon: "📝", freq: "mid",
+    a: "筛选条件（AM/品类/GMV层级等）",
+    b: "从CRM筛选出符合条件的商家列表",
+    trigger: "「帮我列出名下哪些商家最近有动销」",
+    example: "「列出泽光名下上月GMV 1-10万的商家」→ 返回商家清单"
+  },
+  {
+    name: "中小商家跃迁星探", slug: "中小商家生意跃迁星探V2", cat: "cat-merchants", icon: "⭐", freq: "mid",
+    a: "商家基本信息",
+    b: "评估商家跃迁潜力 + 给出跃迁路径建议",
+    trigger: "「这个商家有没有潜力」「评估一下这个新商家」",
+    example: "「新入驻旗舰店，粉丝2000，卖和田玉」→ 潜力评分+跃迁路径"
+  },
+  {
+    name: "苍穹审批", slug: "cangqiong-approval", cat: "cat-merchants", icon: "📨", freq: "mid",
+    a: "客保/资源申请的商家信息和理由",
+    b: "自动提交苍穹审批流程，附上规范理由",
+    trigger: "「帮我提交客保申请」「提一个苍穹审批」",
+    example: "「申请保留Chic meet遇见湘饰，46万曝光」→ 自动提交苍穹"
+  },
+  {
+    name: "店铺评分诊断", slug: "shop-score-diagnostic", cat: "cat-merchants", icon: "🎯", freq: "mid",
+    a: "商家ID",
+    b: "店铺各维度评分（物流/商品/客服/综合）+ 低分预警",
+    trigger: "「查一下XX商家的店铺分」「哪些商家店铺分低」",
+    example: "「津川珠宝店铺分多少」→ 显示四项分数，标红低于4.6的"
+  },
+  {
+    name: "商家总览一页纸", slug: "seller-onepage", cat: "cat-merchants", icon: "📄", freq: "low",
+    a: "商家ID 或 商家名称",
+    b: "一页纸格式的商家综合概况（适合汇报/交接用）",
+    trigger: "「给我整理一下XX商家的一页纸」",
+    example: "「津川珠宝的一页纸」→ 输出商家背景/数据/现状/建议的简报"
+  },
+  {
+    name: "合规诊断", slug: "shop-matrix-query", cat: "cat-merchants", icon: "⚖️", freq: "low",
+    a: "商家ID",
+    b: "违规类型、限流状态、修复建议",
+    trigger: "「XX商家有没有违规」「为什么XX商家被限流」",
+    example: "「查一下溶溶梨汁有没有违规」→ 输出违规明细和处理建议"
+  },
+
+  // ========== 📺 直播 ==========
+  {
+    name: "K播诊断", slug: "klive-diagnosis", cat: "cat-live", icon: "📺", freq: "high",
+    a: "K播场次ID 或 买手名称+日期",
+    b: "逐指标诊断报告：流量/转化/互动/峰值分析 + 优化建议",
+    trigger: "「诊断这场K播」「为什么这场直播GMV低」",
+    example: "「诊断津川珠宝6月1日的K播」→ 找出关键问题并给建议"
+  },
+  {
+    name: "直播峰值复盘", slug: "live-peak-review", cat: "cat-live", icon: "🔺", freq: "high",
+    a: "直播场次ID",
+    b: "峰值分析报告：什么时间/哪个商品引发峰值，原因拆解",
+    trigger: "「这场直播峰值是怎么来的」「帮我分析一下直播峰值」",
+    example: "「分析昨天K播的3个峰值」→ 告诉你每个峰值的触发原因"
+  },
+  {
+    name: "直播复盘卡片", slug: "live-review-card", cat: "cat-live", icon: "🃏", freq: "mid",
+    a: "直播场次数据",
+    b: "可视化复盘卡片（适合发群/汇报用）",
+    trigger: "「帮我生成这场直播的复盘卡」",
+    example: "输入直播数据 → 输出一张可以截图发给商家的复盘卡"
+  },
+  {
+    name: "直播数据PPT", slug: "live-data-ppt", cat: "cat-live", icon: "📊", freq: "mid",
+    a: "直播场次数据 或 看板链接",
+    b: "自动生成直播数据汇报PPT",
+    trigger: "「帮我做一个直播数据PPT」",
+    example: "月度K播数据 → 生成可直接汇报的PPT文件"
+  },
+  {
+    name: "直播预约洞察", slug: "live-reservation-insight", cat: "cat-live", icon: "📅", freq: "low",
+    a: "商家ID 或 买手名称",
+    b: "直播预约人数分析 + 预约转化率",
+    trigger: "「这个商家的预约情况怎么样」",
+    example: "「津川珠宝最近几场的预约数据」→ 输出预约量和转化分析"
+  },
+
+  // ========== ✍️ 内容 ==========
+  {
+    name: "笔记分析", slug: "note-analyze", cat: "cat-content", icon: "📝", freq: "high",
+    a: "笔记链接 或 笔记ID",
+    b: "笔记质量分析：爆文要素/标题/封面/内容结构评分",
+    trigger: "「帮我分析这篇笔记」「为什么这篇笔记没爆」",
+    example: "粘贴笔记链接 → 输出爆文要素打分和改进建议"
+  },
+  {
+    name: "笔记查询", slug: "note-query", cat: "cat-content", icon: "🔍", freq: "mid",
+    a: "商家/品类/关键词 + 时间范围",
+    b: "查询相关笔记列表（数据维度：曝光/互动/GMV贡献）",
+    trigger: "「查一下XX商家最近的爆文」「珍珠类目近期热门笔记」",
+    example: "「津川珠宝5月爆文」→ 列出高互动笔记+数据"
+  },
+  {
+    name: "笔记案例拆解", slug: "note-case-review", cat: "cat-content", icon: "🧩", freq: "mid",
+    a: "爆款笔记 或 成功案例",
+    b: "拆解爆文公式：封面/标题/内容结构/互动钩子",
+    trigger: "「拆解一下这篇爆文的套路」",
+    example: "「拆解这篇珍珠项链爆文」→ 提炼可复用的创作公式"
+  },
+  {
+    name: "趋势挖掘", slug: "trend-mining", cat: "cat-content", icon: "📡", freq: "mid",
+    a: "品类/关键词",
+    b: "近期上升趋势、热门话题、爆款内容方向",
+    trigger: "「珠宝饰品最近什么在涨」「帮我挖一下银饰的内容趋势」",
+    example: "「耳饰最近什么在涨」→ 输出近期上升趋势话题和内容方向"
+  },
+  {
+    name: "内容创意灵感", slug: "xhs-content-inspiration", cat: "cat-content", icon: "💡", freq: "mid",
+    a: "商家品类/产品特点/目标人群",
+    b: "笔记选题灵感列表（标题/封面思路/内容框架）",
+    trigger: "「帮XX商家想一些笔记选题」",
+    example: "「珍珠项链，目标30岁职场女性」→ 给出10个笔记选题方向"
+  },
+  {
+    name: "好内容打标", slug: "good-content-tagger", cat: "cat-content", icon: "🏷️", freq: "low",
+    a: "笔记内容 或 链接",
+    b: "内容类型标签（种草/测评/教程/Vlog等）",
+    trigger: "「帮我给这篇笔记打标签」",
+    example: "一篇珍珠护理教程 → 标注为「教程类/护理类/干货」"
+  },
+
+  // ========== 📄 文档报告 ==========
+  {
+    name: "创建/编辑Redoc文档", slug: "hi-docs", cat: "cat-docs", icon: "📄", freq: "high",
+    a: "你描述的文档内容、结构或修改要求",
+    b: "直接在Redoc平台创建或更新文档",
+    trigger: "「帮我建一个文档」「在Redoc里写一份XXX」「修改这个文档」",
+    example: "「建一个宁静汇报文档，包含赛道数据和粉丝画像」→ 直接建好"
+  },
+  {
+    name: "生成Word文档", slug: "docx", cat: "cat-docs", icon: "📝", freq: "mid",
+    a: "文档内容（结构化数据/文字描述）",
+    b: ".docx格式的Word文档，可下载",
+    trigger: "「帮我生成一份Word文档」「做个可以下载的Word」",
+    example: "汇报材料内容 → 生成带格式的.docx文件"
+  },
+  {
+    name: "生成Excel表格", slug: "xlsx", cat: "cat-docs", icon: "📊", freq: "mid",
+    a: "数据内容 或 查询结果",
+    b: ".xlsx格式的Excel表格文件",
+    trigger: "「帮我导出一个Excel」「把这些数据做成Excel」",
+    example: "商家GMV列表 → 生成.xlsx文件并发给你"
+  },
+  {
+    name: "生成PPT", slug: "pptx", cat: "cat-docs", icon: "🎯", freq: "mid",
+    a: "汇报内容/数据/结构要求",
+    b: ".pptx格式的演示文稿",
+    trigger: "「帮我做一个PPT」「生成汇报PPT」",
+    example: "宁静招商汇报内容 → 生成可以直接用的PPT"
+  },
+  {
+    name: "图表转Redoc", slug: "chart-to-redoc", cat: "cat-docs", icon: "📊", freq: "mid",
+    a: "数据 或 图表描述",
+    b: "直接在Redoc文档里插入图表（折线/柱状/饼图）",
+    trigger: "「帮我在Redoc里插一个图表」",
+    example: "月度GMV趋势数据 → 在文档里生成折线图"
+  },
+  {
+    name: "品牌健康报告", slug: "brand-health-report", cat: "cat-docs", icon: "💊", freq: "low",
+    a: "品牌名 或 商家ID",
+    b: "品牌在小红书的健康度报告（内容/互动/声誉）",
+    trigger: "「帮我出一份品牌健康报告」",
+    example: "「津川珠宝品牌健康报告」→ 输出内容质量/互动/声誉综合评估"
+  },
+  {
+    name: "竞品分析报告", slug: "competitive-analysis-report", cat: "cat-docs", icon: "🆚", freq: "low",
+    a: "目标商家 + 竞争对手",
+    b: "竞品对比分析报告（内容/产品/运营策略对比）",
+    trigger: "「帮我对比XX和YY两家商家」",
+    example: "「津川珠宝 vs 同类珍珠商家」→ 多维度竞品对比报告"
+  },
+
+  // ========== ⚡ 自动化推送 ==========
+  {
+    name: "早安播报", slug: "morning-broadcast", cat: "cat-auto", icon: "☀️", freq: "high",
+    a: "（自动触发，无需输入）",
+    b: "每日8:00：天气/日历/主题日/待办 综合播报",
+    trigger: "每天8:00自动推送",
+    example: "自动推送 → 今日天气/你的日程/主题提醒"
+  },
+  {
+    name: "珠宝日报", slug: "xhs-gold-jewelry-weekly-report", cat: "cat-auto", icon: "💎", freq: "high",
+    a: "（自动触发）",
+    b: "每日14:00：珠宝饰品赛道GMV/商家/动销数据日报",
+    trigger: "每天14:00自动推送",
+    example: "自动推送 → 昨日珠宝各品类数据汇总"
+  },
+  {
+    name: "电商新闻", slug: "ecommerce-news", cat: "cat-auto", icon: "📰", freq: "mid",
+    a: "（定时触发 或 主动触发）",
+    b: "小红书电商/行业最新动态摘要",
+    trigger: "「帮我看看今天有什么电商新闻」",
+    example: "自动推送 → 今日电商行业3条重要动态"
+  },
+  {
+    name: "HTML内网部署", slug: "html-go-live", cat: "cat-auto", icon: "🌐", freq: "high",
+    a: "HTML文件 或 代码",
+    b: "部署到内网，返回可访问URL（http://10.40.88.95:8082/...）",
+    trigger: "「帮我把这个页面部署到内网」「上线这个HTML」",
+    example: "写好的K播排期HTML → 部署后返回内网链接"
+  },
+
+  // ========== 🔧 基础工具 ==========
+  {
+    name: "发消息/上传文件", slug: "hi-im", cat: "cat-tools", icon: "💬", freq: "high",
+    a: "文件/图片 + 发送目标（人/群）",
+    b: "在Hi里发出文件或图片",
+    trigger: "「把这个文件发给XX」「把这张图发到XX群」",
+    example: "商家诊断报告Word → 发送到珠宝饰品运营群"
+  },
+  {
+    name: "查日历/约会议", slug: "hi-calendar", cat: "cat-tools", icon: "📅", freq: "high",
+    a: "时间范围 或 会议需求",
+    b: "查询日程/创建会议/预约会议室",
+    trigger: "「我今天下午有什么安排」「帮我约个会议」",
+    example: "「明天下午3点约一个会议室」→ 自动预约并发邀请"
+  },
+  {
+    name: "管理待办", slug: "hi-todos", cat: "cat-tools", icon: "✅", freq: "high",
+    a: "待办事项描述",
+    b: "在Hi待办列表里创建/查看/完成任务",
+    trigger: "「帮我记一个待办」「我今天有哪些任务」",
+    example: "「记一下明天联系津川珠宝」→ 添加到Hi待办"
+  },
+  {
+    name: "Hi搜索", slug: "hi-search", cat: "cat-tools", icon: "🔍", freq: "mid",
+    a: "关键词 或 人名",
+    b: "搜索Hi消息记录/文档/员工信息",
+    trigger: "「在Hi里搜一下XX」「帮我找一下之前说的XXX」",
+    example: "「搜一下之前说的宁静带货」→ 找出相关聊天记录"
+  },
+  {
+    name: "天气查询", slug: "weather", cat: "cat-tools", icon: "🌤️", freq: "mid",
+    a: "城市名称",
+    b: "实时天气 + 未来几天预报",
+    trigger: "「今天杭州天气怎么样」",
+    example: "「今天上海天气」→ 当前气温/降雨概率/穿衣建议"
+  },
+  {
+    name: "项目管理", slug: "project-management", cat: "cat-tools", icon: "📌", freq: "low",
+    a: "项目需求描述",
+    b: "创建/管理项目任务（支持PingCode/Jira等）",
+    trigger: "「帮我建一个项目」「创建一个任务」",
+    example: "「建一个宁静招商跟进项目」→ 自动创建项目和任务列表"
+  },
+];
+
+let currentFilter = 'all';
+const container = document.getElementById('cards-container');
+const noResults = document.getElementById('no-results');
+
+function render() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let sections = {};
+  const catLabels = {
+    'cat-data': '📊 取数 & 数据分析',
+    'cat-merchants': '🏪 商家运营 & 招商',
+    'cat-live': '📺 直播管理',
+    'cat-content': '✍️ 内容运营',
+    'cat-docs': '📄 文档 & 报告生成',
+    'cat-auto': '⚡ 自动化推送',
+    'cat-tools': '🔧 基础工具'
+  };
+  const catOrder = ['cat-data','cat-merchants','cat-live','cat-content','cat-docs','cat-auto','cat-tools'];
+
+  let total = 0, highCount = 0, shownCount = 0;
+  SKILLS.forEach(s => {
+    total++;
+    if (s.freq === 'high') highCount++;
+    const matchFilter = currentFilter === 'all' || currentFilter === s.cat
+      || (currentFilter === 'high' && s.freq === 'high');
+    const matchSearch = !q || [s.name, s.slug, s.a, s.b, s.trigger, s.example].join(' ').toLowerCase().includes(q);
+    if (matchFilter && matchSearch) {
+      shownCount++;
+      if (!sections[s.cat]) sections[s.cat] = [];
+      sections[s.cat].push(s);
+    }
+  });
+
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('high-count').textContent = highCount;
+  document.getElementById('shown-count').textContent = shownCount;
+
+  if (shownCount === 0) {
+    container.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+  noResults.style.display = 'none';
+
+  let html = '';
+  catOrder.forEach(cat => {
+    if (!sections[cat] || sections[cat].length === 0) return;
+    html += `<div class="section-title">${catLabels[cat]}</div><div class="grid">`;
+    sections[cat].forEach(s => {
+      const freqLabel = s.freq === 'high' ? '🔥 高频' : s.freq === 'mid' ? '常用' : '备用';
+      const freqClass = s.freq === 'high' ? 'freq-high' : s.freq === 'mid' ? 'freq-mid' : 'freq-low';
+      html += `
+      <div class="card ${s.cat}">
+        <div class="card-accent"></div>
+        <div class="card-header">
+          <div class="card-icon">${s.icon}</div>
+          <div class="card-title-wrap">
+            <div class="card-name">${s.name}</div>
+            <div class="card-slug">${s.slug}</div>
+          </div>
+          <span class="freq-badge ${freqClass}">${freqLabel}</span>
+        </div>
+        <div class="ab-box">
+          <div class="ab-row">
+            <span class="ab-label ab-a">输入A</span>
+            <span class="ab-text">${s.a}</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label ab-b">产出B</span>
+            <span class="ab-text">${s.b}</span>
+          </div>
+        </div>
+        <div class="trigger">🎯 触发词：<strong>${s.trigger}</strong></div>
+        <div class="example">${s.example}</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function doFilter() { render(); }
+
+render();
+</script>
+</body>
+</html>
